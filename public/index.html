@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Game Hub with Chat & Calculator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body { margin: 0; background: #121212; color: #fff; font-family: Arial, sans-serif; text-align: center; overflow: hidden; }
+  canvas { display: none; margin: auto; background: black; border: 3px solid white; }
+
+  .screen { display: none; }
+  button { padding: 10px 20px; margin: 5px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; background: #ff4500; color: white; }
+
+  #backBtn, #restartBtn {
+    position: absolute; top: 10px; right: 10px; display: none; background: #ff4500; color: white;
+  }
+  #backBtn { right: 120px; }
+
+  #creditsBox {
+    display: none;
+    background:#222;
+    border:2px solid white;
+    padding:20px;
+    font-size:22px;
+    width:300px;
+    margin:auto;
+    margin-top:100px;
+  }
+
+ 
+</style>
+</head>
+<body>
+
+<div id="gamehubClock"></div>
+
+<!-- LOGIN SCREEN -->
+<div class="screen" id="loginScreen" style="display:block;">
+  <h1>Login</h1>
+  <input id="loginUser" placeholder="Username"><br><br>
+  <input id="loginPass" placeholder="Password" type="password"><br><br>
+  <button onclick="login()">Login</button>
+  <button onclick="showSignup()">Sign Up</button>
+  <p class="smallMute">Your Account Is Tied To The Device It Made On</p>
+</div>
+
+
+<div id="chatScreen" style="
+display:none;
+position:fixed;
+bottom:10px;
+right:10px;
+width:300px;
+height:400px;
+background:#111;
+border:2px solid #444;
+z-index:9999;
+padding:10px;
+">
+
+  <h3>LAN Chat</h3>
+
+  <div id="messages" style="
+  height:250px;
+  overflow-y:auto;
+  background:#000;
+  margin-bottom:6px;
+  padding:4px;
+  "></div>
+
+  <input id="chatInput" placeholder="Message"
+    style="width:100%;padding:6px;">
+
+  <button id="sendChatBtn" style="width:100%;margin-top:6px;">
+    Send
+  </button>
+</div>
+
+
+
+<!-- SIGNUP SCREEN -->
+<div class="screen" id="signupScreen">
+  <h1>Sign Up</h1>
+  <input id="signupUser" placeholder="Username"><br><br>
+  <input id="signupPass" placeholder="Password" type="password"><br><br>
+  <input id="signupDisplay" placeholder="Display name (optional)"><br><br>
+
+  <label class="pill" for="pfpInput">Choose profile picture</label>
+  <input type="file" id="pfpInput" accept="image/*"><br>
+
+  <div id="pfpPreview" style="margin-top:8px"></div>
+
+  <button onclick="signup()">Create Account</button>
+  <button onclick="showLogin()">Back</button>
+</div>
+
+
+<!-- MENU SCREEN -->
+<div class="screen" id="menuScreen">
+  <h1>🎮 Cheezy Games(/Konami)</h1>
+  <button onclick="startGame('jumping')">Jumping Block</button>
+  <button onclick="startGame('balloon')">Balloon Game</button>
+  <button onclick="startGame('calculator')">Calculator</button>
+  <button onclick="openTodoList()">To Do List</button>
+  <button onclick="toggleChat()">Chat LAN</button>
+  <button onclick="showTicTacToe()">Tic Tac Toe</button>
+  <button onclick="showSettings()">Settings</button>
+  <button onclick="startGame('balloonPopper')">Balloon Popper</button>
+  <br><br>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<!-- CREDITS -->
+<div id="creditsBox">
+  <p>🧩Put together by : L3O_247YT</p>
+  <p>🔗Coded by : L3O_247YT</p>
+  <p>🎨Designed by : L3O_247YT</p>
+  <p>🎮Game Ideas by Google</p>
+  <button onclick="hideCredits()">Back</button>
+</div>
+<!-- SETTINGS SCREEN -->
+<div class="screen" id="settingsBox" style="display:none; background:#222; border:2px solid white; padding:20px; width:300px; margin:auto; margin-top:100px;">
+  <h2>Settings</h2>
+  <button onclick="showCredits()">Credits</button>
+  <button onclick="showColorScreen()">Color To Hex</button>
+  <br><br>
+<input id="btnColorInput" placeholder="#ff4500" style="padding:6px;border-radius:6px;border:none;background:#222;color:#fff;width:100%">
+<button onclick="changeButtonColor()" style="width:100%; margin-top:6px">Change Button Color</button>
+
+  <button onclick="hideSettings()">Back</button>
+</div>
+<!-- COLOR TO HEX SCREEN -->
+<div class="screen" id="colorScreen" style="display:none; margin-top:60px;">
+  <h2>Color → Hex Converter</h2>
+
+  <input id="colorNameInput"
+         placeholder="Enter color (e.g. red, blue, gold)"
+         style="padding:10px;border-radius:6px;border:none;background:#222;color:#fff;width:80%;max-width:300px;">
+  <br><br>
+
+  <button onclick="convertColorToHex()">Convert</button>
+  <button onclick="showSettings()">Back</button>
+
+  <p id="hexResult" style="margin-top:15px;font-size:20px;"></p>
+
+  <div id="hexPreview"
+       style="width:120px;height:120px;margin:20px auto;border:2px solid white;border-radius:8px;">
+  </div>
+</div>
+
+
+
+
+<!-- TO DO LIST SCREEN -->
+<div class="screen" id="todoScreen" style="display:none; margin-top:60px;">
+  <h2>To-Do List</h2>
+<button onclick="closeTodo()" style="
+  padding:10px;
+  margin-bottom:15px;
+  background:#ff4500;
+  color:white;
+  border:none;
+  border-radius:6px;
+">Back</button>
+
+
+  <input id="todoInput" placeholder="New task..." 
+         style="padding:10px;border-radius:6px;border:none;background:#222;color:#fff;width:70%;max-width:260px;">
+  <button onclick="addTodo()">Add</button>
+
+  <ul id="todoList" style="text-align:left;max-width:300px;margin:auto;margin-top:20px;list-style:none"></ul>
+</div>
+
+
+
+
+<!-- GAME CANVAS -->
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+<button id="backBtn" onclick="showMenu()">Back</button>
+<button id="restartBtn" onclick="restartGame()">Restart</button>
+
+<script>
+/* -------------------- Storage helpers -------------------- */
+function saveJSON(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function loadJSON(k,def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch{return def;} }
+function setLoggedUser(u){ if(u) localStorage.setItem('logged_user', u); else localStorage.removeItem('logged_user'); }
+function getLoggedUser(){ return localStorage.getItem('logged_user') || null; }
+
+;
+
+/* ui refs */
+const loginScreen = document.getElementById('loginScreen');
+const signupScreen = document.getElementById('signupScreen');
+const menuScreen = document.getElementById('menuScreen');
+const creditsBox = document.getElementById('creditsBox');
+const settingsBox = document.getElementById('settingsBox');
+const colorScreen = document.getElementById('colorScreen');
+const chatScreen = document.getElementById('chatScreen');
+const canvasEl = document.getElementById('gameCanvas');
+
+
+function showColorScreen(){
+  hideAll();
+  colorScreen.style.display = 'block';
+}
+
+function convertColorToHex() {
+  const name = document.getElementById('colorNameInput').value.trim().toLowerCase();
+  const result = document.getElementById('hexResult');
+  const preview = document.getElementById('hexPreview');
+
+  // Create temporary element to use browser color parsing
+  const temp = document.createElement("div");
+  temp.style.color = name;
+  document.body.appendChild(temp);
+
+  const rgb = window.getComputedStyle(temp).color;
+  document.body.removeChild(temp);
+
+  if (!rgb || rgb === "rgb(0, 0, 0)" && name !== "black") {
+    result.textContent = "Invalid color name";
+    preview.style.background = "transparent";
+    return;
+  }
+
+  // Convert rgb to hex
+  const hex = rgbToHex(rgb);
+  result.textContent = "HEX: " + hex;
+  preview.style.background = hex;
+}
+
+function rgbToHex(rgb) {
+  const nums = rgb.match(/\d+/g).map(Number);
+  return "#" + nums.map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+function showSettings() {
+  hideAll();
+  settingsBox.style.display = 'block';
+}
+
+function hideSettings() {
+  settingsBox.style.display = 'none';
+  showMenu();
+}
+
+// Example placeholders
+function toggleSound() {
+  alert("Sound toggled!");
+}
+
+function showControls() {
+  alert("Controls info goes here!");
+}
+
+let currentUser = getLoggedUser();
+
+
+document.addEventListener("keydown", function(e){
+    if(currentGame !== 'balloon') return; // only for balloon game
+    switch(e.key){
+        case "ArrowUp":
+            balloon.y -= balloon.speed;
+            if(balloon.y < 0) balloon.y = 0;
+            break;
+        case "ArrowDown":
+            balloon.y += balloon.speed;
+            if(balloon.y + balloon.height > canvas.height) balloon.y = canvas.height - balloon.height;
+            break;
+        case "ArrowLeft":
+            balloon.x -= balloon.speed;
+            if(balloon.x < 0) balloon.x = 0;
+            break;
+        case "ArrowRight":
+            balloon.x += balloon.speed;
+            if(balloon.x + balloon.width > canvas.width) balloon.x = canvas.width - balloon.width;
+            break;
+    }
+});
+
+let secretClicks = 0;
+
+function secretButtonClicked() {
+  secretClicks++;
+
+  if (secretClicks >= 5) {
+    secretClicks = 0; // reset
+    hideAll(); // your existing function
+    document.getElementById("secretCredits").style.display = "block";
+  }
+}
+
+
+
+
+/* -------------------- Login / signup / menu -------------------- */
+function hideAll(){ 
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none'); 
+  creditsBox.style.display='none'; 
+  chatScreen.style.display='none'; 
+  canvasEl.style.display='none'; 
+  document.getElementById('backBtn').style.display='none'; 
+  document.getElementById('restartBtn').style.display='none'; 
+}
+
+function showLogin(){ hideAll(); loginScreen.style.display='block'; }
+function showSignup(){ hideAll(); signupScreen.style.display='block'; }
+function showMenu(){ hideAll(); menuScreen.style.display='block'; if(!currentUser) showLogin(); cancelAnimationFrame(animationId); }
+
+function login(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(!u || !p){ alert('Enter username/password'); return; }
+  const stored = localStorage.getItem('acc_' + u);
+  if(!stored){ alert('Account does not exist'); return; }
+  if(stored !== p){ alert('Wrong password'); return; }
+  currentUser = u;
+  setLoggedUser(u);
+  localStorage.setItem('loggedUser', currentUser);
+  showMenu();
+}
+
+function signup(){
+  const u = document.getElementById('signupUser').value.trim();
+  const p = document.getElementById('signupPass').value;
+  const display = document.getElementById('signupDisplay').value.trim();
+  if(!u || !p){ alert('Enter username and password'); return; }
+  if(localStorage.getItem('acc_' + u)){ alert('Username taken'); return; }
+  localStorage.setItem('acc_' + u, p);
+  const prof = { display: display || u, pfp: null };
+  const f = pfpInput.files && pfpInput.files[0];
+  if(f){
+    const r = new FileReader();
+    r.onload = ()=> { prof.pfp = r.result; saveJSON('profile_'+u, prof); alert('Account created'); showLogin(); };
+    r.readAsDataURL(f);
+  } else {
+    saveJSON('profile_'+u, prof);
+    alert('Account created');
+    showLogin();
+  }
+}
+
+function logout(){ currentUser = null; setLoggedUser(null); showLogin(); }
+
+/* -------------------- Game logic -------------------- */
+const ctx = canvasEl.getContext('2d');
+let currentGame = null;
+let animationId = null;
+
+
+
+/* -------------------- Jumping Block Game -------------------- */
+let jb, obs, jbScore, jbHS=0, jbFrame, jbOver;
+
+function initJumping() {
+  cancelAnimationFrame(animationId);
+  jb = {x:50, y:200, w:40, h:40, dy:0, g:0.6, jump:-12, grounded:true};
+  obs = [];
+  jbScore = 0;
+  jbFrame = 0;
+  jbOver = false;
+  loopJumping();
+}
+
+document.addEventListener('keydown', e => {
+  if(currentGame === 'jumping' && (e.code==='Space' || e.code==='ArrowUp')){
+    if(jb && jb.grounded && !jbOver){ jb.dy = jb.jump; jb.grounded = false; }
+  }
+});
+
+document.addEventListener('click', () => {
+  if(currentGame === 'jumping' && jb && jb.grounded && !jbOver){ jb.dy = jb.jump; jb.grounded = false; }
+});
+
+function loopJumping(){
+  ctx.clearRect(0,0,400,600);
+
+  if(!jbOver){ 
+    jbFrame++; 
+    jbScore = Math.floor(jbFrame/5); 
+    if(jbScore > jbHS) jbHS = jbScore; 
+  }
+
+  // ground
+  ctx.fillStyle="#ff4500";
+  ctx.fillRect(0,260,400,10);
+
+  if(!jbOver){
+    // jump physics
+    jb.y += jb.dy;
+    jb.dy += jb.g;
+    if(jb.y >= 220){ jb.y = 220; jb.dy = 0; jb.grounded = true; }
+
+    // player
+    ctx.fillStyle="#fff";
+    ctx.fillRect(jb.x, jb.y, jb.w, jb.h);
+
+    // obstacles
+    if(jbFrame % 70 === 0){ 
+      let h = Math.random()>0.5?40:70; 
+      obs.push({x:400, y:260-h, w:20, h}); 
+    }
+    ctx.fillStyle="#ff4500";
+    for(let i=0;i<obs.length;i++){
+      const o = obs[i];
+      o.x -= 5;
+      ctx.fillRect(o.x, o.y, o.w, o.h);
+
+      if(jb.x < o.x + o.w && jb.x + jb.w > o.x && jb.y < o.y + o.h && jb.y + jb.h > o.y){
+        jbOver = true;
+      }
+    }
+    obs = obs.filter(o=>o.x+o.w>0);
+  } else {
+    ctx.fillStyle="#fff";
+    ctx.font="20px Arial";
+    ctx.fillText("Game Over", 150, 150);
+    ctx.fillText("Score: "+jbScore, 150, 180);
+    ctx.fillText("High Score: "+jbHS, 150, 210);
+  }
+
+  // draw score
+  ctx.fillStyle="#fff";
+  ctx.font="16px Arial";
+  ctx.fillText("Score: "+jbScore,10,20);
+  ctx.fillText("High Score: "+jbHS,10,40);
+
+  animationId = requestAnimationFrame(loopJumping);
+}
+
+/* -------------------- Balloon Popper Game -------------------- */
+let BP, bpBalloons, bpFrame, bpScore, bpHS=0, bpOver;
+
+function initBalloonPopper() {
+  cancelAnimationFrame(animationId);
+  BP = { width: 400, height: 600 };
+  bpBalloons = [];
+  bpFrame = 0;
+  bpScore = 0;
+  bpOver = false;
+  loopBalloonPopper();
+}
+
+canvasEl.addEventListener('click', e => {
+  if (currentGame === 'balloonPopper' && !bpOver) {
+    const rect = canvasEl.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    for (let i = bpBalloons.length - 1; i >= 0; i--) {
+      const b = bpBalloons[i];
+      const dist = Math.hypot(mx - b.x, my - b.y);
+      if (dist < b.radius) {
+        bpBalloons.splice(i, 1); // remove balloon
+        bpScore += b.points;
+        break;
+      }
+    }
+  }
+});
+
+function spawnBPBalloon() {
+  const radius = Math.random() * 20 + 20;
+  const colors = ["red","blue","green","yellow","pink","orange","purple"];
+  const color = colors[Math.floor(Math.random()*colors.length)];
+  const points = radius > 35 ? 5 : 1; // bigger balloon = more points
+  bpBalloons.push({
+    x: Math.random()*(BP.width-radius*2)+radius,
+    y: BP.height + radius,
+    radius,
+    color,
+    speed: Math.random() *2 + 1,
+    points
+  });
+}
+
+
+function loopBalloonPopper() {
+  ctx.clearRect(0,0,BP.width,BP.height);
+  
+  if (!bpOver) {
+    bpFrame++;
+    if (bpFrame % 50 === 0) spawnBPBalloon();
+  }
+
+  // update balloons
+  for (let i = bpBalloons.length - 1; i >= 0; i--) {
+    const b = bpBalloons[i];
+    b.y -= b.speed;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.radius, 0, Math.PI*2);
+    ctx.fillStyle = b.color;
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+
+    // if balloon reaches top
+    if (b.y + b.radius < 0) {
+      bpBalloons.splice(i, 1);
+      bpScore -= 1; // penalty for missing
+      if (bpScore < 0) bpScore = 0;
+    }
+  }
+
+  // draw score
+  ctx.fillStyle = "#fff";
+  ctx.font = "16px Arial";
+  ctx.fillText("Score: " + bpScore, 10, 20);
+  ctx.fillText("High Score: " + bpHS, 10, 40);
+
+  if (bpScore > bpHS) bpHS = bpScore;
+
+  animationId = requestAnimationFrame(loopBalloonPopper);
+}
+
+// Modify your startGame function to include Balloon Popper
+function startGame(g){
+  currentGame = g;
+  hideAll();
+  canvasEl.style.display = 'block';
+  document.getElementById('backBtn').style.display='block';
+  document.getElementById('restartBtn').style.display='block';
+  if(g === 'jumping') initJumping();
+  if(g === 'balloon') initBalloon();
+  if(g === 'calculator') initCalculator();
+  if(g === 'balloonPopper') initBalloonPopper(); // new game
+}
+
+
+/* -------------------- Balloon Game -------------------- */
+let BL, walls, blFrame, blScore, blHS=0, blOver, scrollSpeed=2;
+
+function initBalloon(){ 
+  cancelAnimationFrame(animationId); 
+  BL = {x:200, y:300, r:20}; 
+  walls = []; 
+  blFrame = 0; 
+  blScore = 0; 
+  blOver = false; 
+  loopBalloon(); 
+}
+
+document.addEventListener('keydown', e=>{
+  if(currentGame==='balloon'){
+    if(e.code==='ArrowLeft') BL.x -= 20;
+    if(e.code==='ArrowRight') BL.x += 20;
+  }
+});
+
+let touchX = null;
+canvasEl.addEventListener('touchstart', e=> touchX=e.touches[0].clientX);
+canvasEl.addEventListener('touchmove', e=>{
+  if(currentGame==='balloon' && touchX){
+    let dx = e.touches[0].clientX - touchX;
+    BL.x += dx*0.2;
+    touchX = e.touches[0].clientX;
+  }
+});
+canvasEl.addEventListener('touchend', ()=> touchX = null);
+
+function spawnWall(){ 
+  let gap=120; 
+  let t=20; 
+  let gx = Math.random()*(400-gap); 
+  walls.push({y:-t, gx, gap, t}); 
+}
+
+function loopBalloon(){
+  ctx.clearRect(0,0,400,600);
+
+  if(!blOver){ 
+    blFrame++; 
+    if(blFrame%90===0) spawnWall(); 
+  }
+
+  for(let i=0;i<walls.length;i++) walls[i].y += scrollSpeed;
+  walls = walls.filter(w=>w.y<600);
+
+  for(const w of walls){
+    if(BL.y+BL.r>w.y && BL.y-BL.r<w.y+w.t){
+      if(BL.x-BL.r<w.gx || BL.x+BL.r>w.gx+w.gap){ blOver=true; }
+    }
+  }
+
+  ctx.beginPath(); 
+  ctx.arc(BL.x, BL.y, BL.r, 0, Math.PI*2); 
+  ctx.fillStyle="red"; 
+  ctx.fill();
+
+  ctx.fillStyle="#ff4500"; 
+  walls.forEach(w=>{
+    ctx.fillRect(0, w.y, w.gx, w.t); 
+    ctx.fillRect(w.gx+w.gap, w.y, 400-(w.gx+w.gap), w.t);
+  });
+
+  ctx.fillStyle="#fff";
+  ctx.font="16px Arial";
+  ctx.fillText("Score: "+blScore, 10, 20);
+  ctx.fillText("High Score: "+blHS, 10, 40);
+
+  if(!blOver) blScore++; 
+  if(blOver && blScore>blHS) blHS = blScore;
+
+  animationId = requestAnimationFrame(loopBalloon);
+}
+
+
+/* Calculator */
+function initCalculator(){
+  cancelAnimationFrame(animationId);
+  ctx.clearRect(0,0,400,600);
+  let input = '';
+  const buttons = [
+    ['7','8','9','/'],
+    ['4','5','6','*'],
+    ['1','2','3','-'],
+    ['0','.','=','+']
+  ];
+  function drawCalculator(){
+    ctx.fillStyle="#000"; ctx.fillRect(50,50,300,100);
+    ctx.fillStyle="#fff"; ctx.font="24px Arial"; ctx.fillText(input,60,120);
+    for(let r=0;r<buttons.length;r++){
+      for(let c=0;c<buttons[r].length;c++){
+        let x=50+c*70, y=170+r*70;
+        ctx.fillStyle="#080708"; ctx.fillRect(x,y,60,60);
+        ctx.fillStyle="#fff"; ctx.fillText(buttons[r][c], x+22, y+37);
+      }
+    }
+  }
+  drawCalculator();
+
+  canvasEl.onclick = function(e){
+    const rect = canvasEl.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    for(let r=0;r<buttons.length;r++){
+      for(let c=0;c<buttons[r].length;c++){
+        let x=50+c*70, y=170+r*70, w=60, h=60;
+        if(mx>x && mx<x+w && my>y && my<y+h){
+          const val = buttons[r][c];
+          if(val==='='){ try{ input = eval(input).toString(); }catch{ input='Err'; } }
+          else input += val;
+          drawCalculator();
+        }
+      }
+    }
+  }
+}
+function openURL() {
+    let url = document.getElementById('urlInput').value.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+    const container = document.getElementById('iframeContainer');
+    container.innerHTML = ''; // clear previous iframe
+
+    const iframe = document.createElement('iframe');
+    iframe.src = url;
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = 'none';
+
+    iframe.onerror = () => {
+        container.innerHTML = '';
+        window.open(url, '_blank');
+    };
+
+    container.appendChild(iframe);
+
+    setTimeout(() => {
+        if (!iframe.contentWindow || iframe.contentWindow.length === 0) {
+            container.innerHTML = '';
+            window.open(url, '_blank');
+        }
+    }, 1000);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+function changeButtonColor(){
+  const hex = document.getElementById('btnColorInput').value.trim();
+  if(/^#[0-9A-Fa-f]{6}$/.test(hex)){
+    document.querySelectorAll('button').forEach(b => {
+      b.style.background = hex;
+    });
+    alert('Button color changed!');
+  } else {
+    alert('Enter a valid hex color like #ff4500');
+  }
+}
+
+
+
+
+/* -------------------- TO-DO LIST SYSTEM -------------------- */
+
+function openTodoList() {
+  hideAll();
+  loadTodo();
+  document.getElementById("todoScreen").style.display = "block";
+}
+
+function addTodo() {
+  let txt = document.getElementById("todoInput").value.trim();
+  if (!txt) return;
+
+  let items = loadJSON("todo_items", []);
+  items.push(txt);
+  saveJSON("todo_items", items);
+
+  document.getElementById("todoInput").value = "";
+  loadTodo();
+}
+
+function loadTodo() {
+  let items = loadJSON("todo_items", []);
+  let list = document.getElementById("todoList");
+
+  list.innerHTML = "";
+  items.forEach((item, i) => {
+    let li = document.createElement("li");
+    li.style.marginBottom = "10px";
+
+    li.innerHTML = `
+      <span>${item}</span>
+      <button style="margin-left:10px;background:#ff4500;color:#fff;padding:4px 8px;border-radius:6px"
+      onclick="deleteTodo(${i})">X</button>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+function deleteTodo(i) {
+  let items = loadJSON("todo_items", []);
+  items.splice(i, 1);
+  saveJSON("todo_items", items);
+  loadTodo();
+}
+
+function closeTodo() {
+  hideAll();     // hides all screens
+  showMenu();    // returns to main menu
+}
+
+function toggleChat(){
+  const chat = document.getElementById('chatScreen');
+  chat.style.display = chat.style.display === 'none' ? 'block' : 'none';
+}
+//function    dadsawdsnwr nfkwn nkfnk1hqorhfq;l.adw//
+
+function openURL(url) {
+    if (!url) return;
+
+    // Ensure the URL starts with http:// or https://
+    let finalURL = url;
+    if (!/^https?:\/\//i.test(url)) {
+        finalURL = "https://" + url;
+    }
+
+    // Open in a new tab
+    window.open(finalURL, "_blank");
+
+    // Show a system message in chat
+    addMessage(`<i style="color:#ffa500">Opened URL: ${finalURL}</i>`);
+}
+
+
+</script>
+  
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="chat.js"></script>
+
+</body>
+</html>
